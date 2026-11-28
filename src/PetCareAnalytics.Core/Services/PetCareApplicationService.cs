@@ -135,7 +135,38 @@ public class PetCareApplicationService
             measurementType.Trim(),
             thresholdPercent);
     }
+    /// <summary>
+    /// Отримує історію щеплень конкретної тварини.
+    /// </summary>
+    public List<PetVaccination> GetVaccinations(int petId)
+    {
+        EnsurePetExists(petId);
 
+        return _repository.GetVaccinations(petId);
+    }
+
+    /// <summary>
+    /// Додає щеплення до картки тварини.
+    /// </summary>
+    public PetVaccination AddVaccination(PetVaccination vaccination)
+    {
+        ArgumentNullException.ThrowIfNull(vaccination);
+
+        EnsurePetExists(vaccination.PetId);
+
+        return _repository.AddVaccination(vaccination);
+    }
+
+    /// <summary>
+    /// Видаляє щеплення за його ID.
+    /// </summary>
+    public void DeleteVaccination(int id)
+    {
+        if (id <= 0)
+            throw new ArgumentException("Некоректний ID щеплення.");
+
+        _repository.DeleteVaccination(id);
+    }
     /// <summary>
     /// Оновлює інформацію про тварину.
     /// </summary>

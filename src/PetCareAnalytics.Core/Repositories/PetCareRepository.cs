@@ -140,6 +140,71 @@ public class PetCareRepository
         _dbContext.SaveChanges();
     }
     /// <summary>
+    /// Отримує історію щеплень конкретної тварини.
+    /// </summary>
+    public List<PetVaccination> GetVaccinations(int petId)
+    {
+        return _dbContext.Vaccinations
+            .AsNoTracking()
+            .Where(v => v.PetId == petId)
+            .OrderByDescending(v => v.VaccinationDate)
+            .ThenByDescending(v => v.Id)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Додає нове щеплення до картки тварини.
+    /// </summary>
+    public PetVaccination AddVaccination(PetVaccination vaccination)
+    {
+        ArgumentNullException.ThrowIfNull(vaccination);
+
+        if (!_dbContext.Pets.Any(p => p.Id == vaccination.PetId))
+            throw new ArgumentException("Тварину із вказаним ID не знайдено.");
+
+        if (vaccination.VaccinationDate == default)
+            throw new ArgumentException("Необхідно вказати дату щеплення.");
+
+        if (string.IsNullOrWhiteSpace(vaccination.VaccineName))
+            throw new ArgumentException("Необхідно вказати назву вакцини.");
+
+        vaccination.VaccineName = vaccination.VaccineName.Trim();
+        vaccination.BatchNumber = NormalizeOptionalText(vaccination.BatchNumber);
+        vaccination.ClinicName = NormalizeOptionalText(vaccination.ClinicName);
+        vaccination.DoctorName = NormalizeOptionalText(vaccination.DoctorName);
+        vaccination.Notes = NormalizeOptionalText(vaccination.Notes);
+
+        _dbContext.Vaccinations.Add(vaccination);
+        _dbContext.SaveChanges();
+
+        return vaccination;
+    }
+
+    /// <summary>
+    /// Видаляє щеплення за його ID.
+    /// </summary>
+    public void DeleteVaccination(int id)
+    {
+        if (id <= 0)
+            throw new ArgumentException("Некоректний ID щеплення.");
+
+        var vaccination = _dbContext.Vaccinations
+            .FirstOrDefault(v => v.Id == id);
+
+        if (vaccination is null)
+            throw new ArgumentException("Щеплення не знайдено.");
+
+        _dbContext.Vaccinations.Remove(vaccination);
+        _dbContext.SaveChanges();
+    }
+
+    private static string? NormalizeOptionalText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim();
+    }
+    /// <summary>
     /// Оновлює інформацію про тварину.
     /// </summary>
     public Pet UpdatePet(Pet updatedPet)

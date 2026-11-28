@@ -50,6 +50,35 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool isDeleteConfirmationVisible;
     public ObservableCollection<PetMeasurement> Measurements { get; } = new();
+    // Картка щеплень
+    public ObservableCollection<PetVaccination> Vaccinations { get; } = new();
+
+    [ObservableProperty]
+    private bool isAddVaccinationFormVisible;
+
+    [ObservableProperty]
+    private string vaccinationDate = DateTime.Today.ToString("dd.MM.yyyy");
+
+    [ObservableProperty]
+    private string vaccineName = string.Empty;
+
+    [ObservableProperty]
+    private string vaccinationBatchNumber = string.Empty;
+
+    [ObservableProperty]
+    private string vaccinationClinicName = string.Empty;
+
+    [ObservableProperty]
+    private string vaccinationDoctorName = string.Empty;
+
+    [ObservableProperty]
+    private string vaccinationNotes = string.Empty;
+
+    [ObservableProperty]
+    private PetVaccination? vaccinationToDelete;
+
+    [ObservableProperty]
+    private bool isVaccinationDeleteConfirmationVisible;
     // Підтвердження видалення вимірювання
     [ObservableProperty]
     private PetMeasurement? measurementToDelete;
@@ -837,7 +866,27 @@ public partial class MainViewModel : ViewModelBase
         // якщо вони ще не існують.
         _dbContext.Database.EnsureCreated();
 
+        _dbContext.Database.ExecuteSqlRaw(
+    """
+    CREATE TABLE IF NOT EXISTS "Vaccinations" (
+        "Id" INTEGER NOT NULL
+            CONSTRAINT "PK_Vaccinations" PRIMARY KEY AUTOINCREMENT,
+        "PetId" INTEGER NOT NULL,
+        "VaccinationDate" TEXT NOT NULL,
+        "VaccineName" TEXT NOT NULL,
+        "BatchNumber" TEXT NULL,
+        "ClinicName" TEXT NULL,
+        "DoctorName" TEXT NULL,
+        "Notes" TEXT NULL,
+        CONSTRAINT "FK_Vaccinations_Pets_PetId"
+            FOREIGN KEY ("PetId")
+            REFERENCES "Pets" ("Id")
+            ON DELETE CASCADE
+    );
 
+    CREATE INDEX IF NOT EXISTS "IX_Vaccinations_PetId"
+        ON "Vaccinations" ("PetId");
+    """);
         var repository = new PetCareRepository(_dbContext);
         var analysisService = new MeasurementAnalysisService();
 
@@ -953,9 +1002,165 @@ public partial class MainViewModel : ViewModelBase
                 "Не вдалося видалити вимірювання з бази даних.";
         }
     }
+    // Відкриття форми додавання щеплення
+    [RelayCommand]
+    private void ShowAddVaccinationForm()
+    {
+        if (SelectedPet is null)
+        {
+            StatusMessage = "Спочатку виберіть тварину.";
+            return;
+        }
+
+        ResetVaccinationForm();
+        IsAddVaccinationFormVisible = true;
+    }
+
+    // Скасування додавання щеплення
+    [RelayCommand]
+    private void CancelAddVaccination()
+    {
+        IsAddVaccinationFormVisible = false;
+        ResetVaccinationForm();
+    }
+
+    // Збереження нового щеплення
+    [RelayCommand]
+    private void AddVaccination()
+    {
+        if (SelectedPet is null)
+        {
+            StatusMessage = "Спочатку виберіть тварину.";
+            return;
+        }
+
+        if (!DateOnly.TryParseExact(
+                VaccinationDate,
+                "dd.MM.yyyy",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var parsedDate))
+        {
+            StatusMessage = "Введіть дату у форматі дд.мм.рррр.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(VaccineName))
+        {
+            StatusMessage = "Введіть назву вакцини.";
+            return;
+        }
+
+        try
+        {
+            var vaccination = new PetVaccination
+            {
+                PetId = SelectedPet.Id,
+                VaccinationDate = parsedDate,
+                VaccineName = VaccineName,
+                BatchNumber = VaccinationBatchNumber,
+                ClinicName = VaccinationClinicName,
+                DoctorName = VaccinationDoctorName,
+                Notes = VaccinationNotes
+            };
+
+            var savedVaccination =
+                _service.AddVaccination(vaccination);
+
+            Vaccinations.Insert(0, savedVaccination);
+
+            IsAddVaccinationFormVisible = false;
+            ResetVaccinationForm();
+
+            StatusMessage =
+                $"Щеплення «{savedVaccination.VaccineName}» успішно додано.";
+        }
+        catch (ArgumentException ex)
+        {
+            StatusMessage = $"Помилка: {ex.Message}";
+        }
+        catch (DbUpdateException)
+        {
+            StatusMessage =
+                "Не вдалося зберегти щеплення у базі даних.";
+        }
+    }
+
+    // Запит на видалення щеплення
+    [RelayCommand]
+    private void RequestDeleteVaccination(PetVaccination? vaccination)
+    {
+        if (vaccination is null)
+            return;
+
+        VaccinationToDelete = vaccination;
+        IsVaccinationDeleteConfirmationVisible = true;
+    }
+
+    // Підтвердження видалення щеплення
+    [RelayCommand]
+    private void ConfirmDeleteVaccination()
+    {
+        if (VaccinationToDelete is null)
+        {
+            IsVaccinationDeleteConfirmationVisible = false;
+            return;
+        }
+
+        var vaccination = VaccinationToDelete;
+
+        try
+        {
+            _service.DeleteVaccination(vaccination.Id);
+
+            var item = Vaccinations.FirstOrDefault(
+                v => v.Id == vaccination.Id);
+
+            if (item is not null)
+                Vaccinations.Remove(item);
+
+            VaccinationToDelete = null;
+            IsVaccinationDeleteConfirmationVisible = false;
+
+            StatusMessage =
+                $"Щеплення «{vaccination.VaccineName}» видалено.";
+        }
+        catch (ArgumentException ex)
+        {
+            VaccinationToDelete = null;
+            IsVaccinationDeleteConfirmationVisible = false;
+
+            StatusMessage = $"Помилка: {ex.Message}";
+        }
+        catch (DbUpdateException)
+        {
+            StatusMessage =
+                "Не вдалося видалити щеплення з бази даних.";
+        }
+    }
+
+    // Скасування видалення щеплення
+    [RelayCommand]
+    private void CancelDeleteVaccination()
+    {
+        VaccinationToDelete = null;
+        IsVaccinationDeleteConfirmationVisible = false;
+    }
+
+    // Очищення полів форми
+    private void ResetVaccinationForm()
+    {
+        VaccinationDate = DateTime.Today.ToString("dd.MM.yyyy");
+        VaccineName = string.Empty;
+        VaccinationBatchNumber = string.Empty;
+        VaccinationClinicName = string.Empty;
+        VaccinationDoctorName = string.Empty;
+        VaccinationNotes = string.Empty;
+    }
     partial void OnSelectedPetChanged(Pet? value)
     {
         Measurements.Clear();
+        Vaccinations.Clear();
 
         if (value is null)
         {
@@ -968,8 +1173,16 @@ public partial class MainViewModel : ViewModelBase
             Measurements.Add(measurement);
         }
 
+        foreach (var vaccination in _service.GetVaccinations(value.Id))
+        {
+            Vaccinations.Add(vaccination);
+        }
+
         StatusMessage =
-            $"Профіль: {value.Name}. Вимірювань: {Measurements.Count}";
+            $"Вибрано: {value.Name}. " +
+            $"Вимірювань: {Measurements.Count}. " +
+            $"Щеплень: {Vaccinations.Count}";
+
         RefreshAnalytics();
     }
 

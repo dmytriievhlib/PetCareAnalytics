@@ -723,6 +723,191 @@
 									</StackPanel>
 
 								</Border>
+								<!-- Картка щеплень -->
+								<Border Height="1"
+										Background="#E2E8F0"/>
+
+								<TextBlock Text="Картка щеплень"
+										   FontSize="17"
+										   FontWeight="Bold"
+										   Foreground="#172B4D"/>
+
+								<Button Content="+ Додати щеплення"
+										HorizontalAlignment="Left"
+										Background="#2563EB"
+										Foreground="White"
+										Padding="14,8"
+										Command="{Binding ShowAddVaccinationFormCommand}"/>
+
+								<!-- Форма додавання щеплення -->
+								<Border Background="#F8FAFC"
+										BorderBrush="#CBD5E1"
+										BorderThickness="1"
+										CornerRadius="8"
+										Padding="16"
+										IsVisible="{Binding IsAddVaccinationFormVisible}">
+
+									<StackPanel Spacing="10">
+
+										<TextBlock Text="Нове щеплення"
+												   FontSize="16"
+												   FontWeight="Bold"
+												   Foreground="#172B4D"/>
+
+										<TextBlock Text="Дата (дд.мм.рррр)"/>
+										<TextBox Text="{Binding VaccinationDate}"
+												 PlaceholderText="Наприклад, 25.11.2026"/>
+
+										<TextBlock Text="Назва вакцини"/>
+										<TextBox Text="{Binding VaccineName}"
+												 PlaceholderText="Назва вакцини"/>
+
+										<TextBlock Text="Номер партії"/>
+										<TextBox Text="{Binding VaccinationBatchNumber}"
+												 PlaceholderText="Номер партії"/>
+
+										<TextBlock Text="Ветеринарна клініка"/>
+										<TextBox Text="{Binding VaccinationClinicName}"
+												 PlaceholderText="Назва клініки"/>
+
+										<TextBlock Text="Лікар"/>
+										<TextBox Text="{Binding VaccinationDoctorName}"
+												 PlaceholderText="ПІБ ветеринара"/>
+
+										<TextBlock Text="Примітки"/>
+										<TextBox Text="{Binding VaccinationNotes}"
+												 PlaceholderText="Додаткова інформація"
+												 AcceptsReturn="True"
+												 MinHeight="65"
+												 TextWrapping="Wrap"/>
+
+										<StackPanel Orientation="Horizontal"
+													Spacing="10">
+
+											<Button Content="Зберегти"
+													Background="#16A34A"
+													Foreground="White"
+													Padding="14,8"
+													Command="{Binding AddVaccinationCommand}"/>
+
+											<Button Content="Скасувати"
+													Padding="14,8"
+													Command="{Binding CancelAddVaccinationCommand}"/>
+
+										</StackPanel>
+
+									</StackPanel>
+								</Border>
+
+								<!-- Заголовки таблиці щеплень -->
+								<Grid ColumnDefinitions="*,*,Auto"
+									  ColumnSpacing="8">
+
+									<TextBlock Text="Дата"
+											   FontWeight="Bold"
+											   FontSize="12"/>
+
+									<TextBlock Grid.Column="1"
+											   Text="Вакцина"
+											   FontWeight="Bold"
+											   FontSize="12"/>
+
+									<TextBlock Grid.Column="2"
+											   Text="Дії"
+											   FontWeight="Bold"
+											   FontSize="12"/>
+								</Grid>
+
+								<!-- Список щеплень -->
+								<ItemsControl ItemsSource="{Binding Vaccinations}">
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="models:PetVaccination">
+
+											<Border BorderBrush="#E2E8F0"
+													BorderThickness="0,1,0,0"
+													Padding="0,10">
+
+												<Grid ColumnDefinitions="*,*,Auto"
+													  ColumnSpacing="8">
+
+													<TextBlock
+														Text="{Binding VaccinationDate,
+															StringFormat='{}{0:dd.MM.yyyy}'}"
+														FontSize="12"
+														VerticalAlignment="Center"/>
+
+													<StackPanel Grid.Column="1"
+																Spacing="3">
+
+														<TextBlock Text="{Binding VaccineName}"
+																   FontSize="12"
+																   FontWeight="SemiBold"/>
+
+														<TextBlock Text="{Binding ClinicName}"
+																   FontSize="11"
+																   Foreground="#64748B"/>
+
+													</StackPanel>
+
+													<Button Grid.Column="2"
+															Content="Видалити"
+															Background="#FEE2E2"
+															Foreground="#B91C1C"
+															Padding="10,5"
+															FontSize="11"
+															Command="{Binding $parent[Window].DataContext.RequestDeleteVaccinationCommand}"
+															CommandParameter="{Binding}"/>
+
+												</Grid>
+											</Border>
+
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+
+								<!-- Підтвердження видалення щеплення -->
+								<Border Background="#FFF7ED"
+										BorderBrush="#FDBA74"
+										BorderThickness="1"
+										CornerRadius="8"
+										Padding="16"
+										IsVisible="{Binding IsVaccinationDeleteConfirmationVisible}">
+
+									<StackPanel Spacing="10">
+
+										<TextBlock Text="Підтвердити видалення?"
+												   FontSize="16"
+												   FontWeight="Bold"
+												   Foreground="#9A3412"/>
+
+										<TextBlock
+											Text="{Binding VaccinationToDelete.VaccineName}"
+											FontSize="13"
+											Foreground="#475569"/>
+
+										<TextBlock
+											Text="Ви дійсно хочете видалити цей запис про щеплення? Цю дію неможливо скасувати."
+											TextWrapping="Wrap"
+											FontSize="12"
+											Foreground="#475569"/>
+
+										<StackPanel Orientation="Horizontal"
+													Spacing="10">
+
+											<Button Content="Так, видалити"
+													Background="#DC2626"
+													Foreground="White"
+													Padding="14,8"
+													Command="{Binding ConfirmDeleteVaccinationCommand}"/>
+
+											<Button Content="Скасувати"
+													Padding="14,8"
+													Command="{Binding CancelDeleteVaccinationCommand}"/>
+
+										</StackPanel>
+
+									</StackPanel>
+								</Border>
 							</StackPanel>
 						</Border>
 

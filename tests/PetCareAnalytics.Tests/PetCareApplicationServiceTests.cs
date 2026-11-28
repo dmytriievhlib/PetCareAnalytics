@@ -423,4 +423,201 @@ public class PetCareApplicationServiceTests
             }));
     }
 
+    [Fact]
+    public void GetVaccinations_ReturnsOnlySelectedPetsVaccinationsInDescendingOrder()
+    {
+        using var test = new TestContext();
+
+        var pet1 = test.Service.AddPet(new Pet
+        {
+            Name = "Buddy",
+            Species = "Dog",
+            Breed = "Labrador"
+        });
+
+        var pet2 = test.Service.AddPet(new Pet
+        {
+            Name = "Milo",
+            Species = "Cat",
+            Breed = "Siamese"
+        });
+
+        test.Service.AddVaccination(new PetVaccination
+        {
+            PetId = pet1.Id,
+            VaccinationDate = new DateOnly(2026, 10, 10),
+            VaccineName = "Vaccine A"
+        });
+
+        test.Service.AddVaccination(new PetVaccination
+        {
+            PetId = pet1.Id,
+            VaccinationDate = new DateOnly(2026, 11, 10),
+            VaccineName = "Vaccine B"
+        });
+
+        test.Service.AddVaccination(new PetVaccination
+        {
+            PetId = pet2.Id,
+            VaccinationDate = new DateOnly(2026, 11, 15),
+            VaccineName = "Vaccine C"
+        });
+
+        var result = test.Service.GetVaccinations(pet1.Id);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal("Vaccine B", result[0].VaccineName);
+        Assert.Equal("Vaccine A", result[1].VaccineName);
+        Assert.All(result, v => Assert.Equal(pet1.Id, v.PetId));
+    }
+
+    [Fact]
+    public void AddVaccination_SavesVaccinationAndTrimsText()
+    {
+        using var test = new TestContext();
+
+        var pet = test.Service.AddPet(new Pet
+        {
+            Name = "Buddy",
+            Species = "Dog",
+            Breed = "Labrador"
+        });
+
+        var result = test.Service.AddVaccination(new PetVaccination
+        {
+            PetId = pet.Id,
+            VaccinationDate = new DateOnly(2026, 11, 20),
+            VaccineName = "  Nobivac Rabies  ",
+            BatchNumber = "  RB2026-001  ",
+            ClinicName = "  Good Vet Clinic  ",
+            DoctorName = "  Dr Smith  ",
+            Notes = "  Routine vaccination  "
+        });
+
+        Assert.True(result.Id > 0);
+        Assert.Equal("Nobivac Rabies", result.VaccineName);
+        Assert.Equal("RB2026-001", result.BatchNumber);
+        Assert.Equal("Good Vet Clinic", result.ClinicName);
+        Assert.Equal("Dr Smith", result.DoctorName);
+        Assert.Equal("Routine vaccination", result.Notes);
+
+        var saved = test.Service.GetVaccinations(pet.Id);
+
+        Assert.Single(saved);
+        Assert.Equal(result.Id, saved[0].Id);
+    }
+
+    [Fact]
+    public void AddVaccination_WhenPetDoesNotExist_ThrowsException()
+    {
+        using var test = new TestContext();
+
+        Assert.Throws<ArgumentException>(() =>
+            test.Service.AddVaccination(new PetVaccination
+            {
+                PetId = 999,
+                VaccinationDate = new DateOnly(2026, 11, 20),
+                VaccineName = "Nobivac Rabies"
+            }));
+    }
+
+    [Fact]
+    public void AddVaccination_WithDefaultDate_ThrowsException()
+    {
+        using var test = new TestContext();
+
+        var pet = test.Service.AddPet(new Pet
+        {
+            Name = "Buddy",
+            Species = "Dog",
+            Breed = "Labrador"
+        });
+
+        Assert.Throws<ArgumentException>(() =>
+            test.Service.AddVaccination(new PetVaccination
+            {
+                PetId = pet.Id,
+                VaccineName = "Nobivac Rabies"
+            }));
+    }
+
+    [Fact]
+    public void AddVaccination_WithEmptyVaccineName_ThrowsException()
+    {
+        using var test = new TestContext();
+
+        var pet = test.Service.AddPet(new Pet
+        {
+            Name = "Buddy",
+            Species = "Dog",
+            Breed = "Labrador"
+        });
+
+        Assert.Throws<ArgumentException>(() =>
+            test.Service.AddVaccination(new PetVaccination
+            {
+                PetId = pet.Id,
+                VaccinationDate = new DateOnly(2026, 11, 20),
+                VaccineName = " "
+            }));
+    }
+
+    [Fact]
+    public void DeleteVaccination_RemovesVaccination()
+    {
+        using var test = new TestContext();
+
+        var pet = test.Service.AddPet(new Pet
+        {
+            Name = "Buddy",
+            Species = "Dog",
+            Breed = "Labrador"
+        });
+
+        var vaccination = test.Service.AddVaccination(new PetVaccination
+        {
+            PetId = pet.Id,
+            VaccinationDate = new DateOnly(2026, 11, 20),
+            VaccineName = "Nobivac Rabies"
+        });
+
+        test.Service.DeleteVaccination(vaccination.Id);
+
+        Assert.Empty(test.Service.GetVaccinations(pet.Id));
+    }
+
+    [Fact]
+    public void DeleteVaccination_WhenVaccinationDoesNotExist_ThrowsException()
+    {
+        using var test = new TestContext();
+
+        Assert.Throws<ArgumentException>(() =>
+            test.Service.DeleteVaccination(999));
+    }
+
+    [Fact]
+    public void DeletePet_RemovesPetAndRelatedVaccinations()
+    {
+        using var test = new TestContext();
+
+        var pet = test.Service.AddPet(new Pet
+        {
+            Name = "Buddy",
+            Species = "Dog",
+            Breed = "Labrador"
+        });
+
+        test.Service.AddVaccination(new PetVaccination
+        {
+            PetId = pet.Id,
+            VaccinationDate = new DateOnly(2026, 11, 20),
+            VaccineName = "Nobivac Rabies"
+        });
+
+        test.Service.DeletePet(pet.Id);
+
+        Assert.Null(test.Service.GetPetById(pet.Id));
+        Assert.Empty(test.DbContext.Vaccinations);
+    }
+
 }
