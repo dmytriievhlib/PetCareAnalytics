@@ -1,4 +1,4 @@
-
+using System.Globalization;
 using PetCareAnalytics.Core.Models;
 using System.Collections.Generic;
 using System;
@@ -26,8 +26,8 @@ public class MeasurementAnalysisService
 
         if (values.Count < 2)
         {
-            return $"Недостатньо даних для аналізу показника «{measurementType}». " +
-                   "Потрібно щонайменше два вимірювання.";
+            return $"РќРµРґРѕСЃС‚Р°С‚РЅСЊРѕ РґР°РЅРёС… РґР»СЏ Р°РЅР°Р»С–Р·Сѓ РїРѕРєР°Р·РЅРёРєР° В«{measurementType}В». " +
+                   "РџРѕС‚СЂС–Р±РЅРѕ С‰РѕРЅР°Р№РјРµРЅС€Рµ РґРІР° РІРёРјС–СЂСЋРІР°РЅРЅСЏ.";
         }
 
         var previousValues = values
@@ -41,22 +41,25 @@ public class MeasurementAnalysisService
         if (average == 0)
         {
             return latestValue == 0
-                ? $"Показник «{measurementType}» не змінився."
-                : $"Показник «{measurementType}» змінився з нульового базового значення. " +
-                  "Потрібна додаткова перевірка.";
+                ? $"РџРѕРєР°Р·РЅРёРє В«{measurementType}В» РЅРµ Р·РјС–РЅРёРІСЃСЏ."
+                : $"РџРѕРєР°Р·РЅРёРє В«{measurementType}В» Р·РјС–РЅРёРІСЃСЏ Р· РЅСѓР»СЊРѕРІРѕРіРѕ Р±Р°Р·РѕРІРѕРіРѕ Р·РЅР°С‡РµРЅРЅСЏ. " +
+                  "РџРѕС‚СЂС–Р±РЅР° РґРѕРґР°С‚РєРѕРІР° РїРµСЂРµРІС–СЂРєР°.";
         }
 
         var deviationPercent =
             Math.Abs(latestValue - average) / average * 100;
 
+        var formattedDeviation = deviationPercent.ToString(
+            "F1",
+            CultureInfo.GetCultureInfo("uk-UA"));
         if (deviationPercent > thresholdPercent)
         {
-            return $"Увага: показник «{measurementType}» відхиляється " +
-                   $"від попереднього середнього на {deviationPercent:F1}%. " +
-                   "Рекомендується перевірити дані.";
+            return $"РЈРІР°РіР°: РїРѕРєР°Р·РЅРёРє В«{measurementType}В» РІС–РґС…РёР»СЏС”С‚СЊСЃСЏ " +
+                   $"РІС–Рґ РїРѕРїРµСЂРµРґРЅСЊРѕРіРѕ СЃРµСЂРµРґРЅСЊРѕРіРѕ РЅР° {formattedDeviation}%. " +
+                   "Р РµРєРѕРјРµРЅРґСѓС”С‚СЊСЃСЏ РїРµСЂРµРІС–СЂРёС‚Рё РґР°РЅС–.";
         }
 
-        return $"Показник «{measurementType}» у межах заданого порога. " +
-               $"Відхилення: {deviationPercent:F1}%.";
+        return $"РџРѕРєР°Р·РЅРёРє В«{measurementType}В» Сѓ РјРµР¶Р°С… Р·Р°РґР°РЅРѕРіРѕ РїРѕСЂРѕРіР°. " +
+               $"Р’С–РґС…РёР»РµРЅРЅСЏ: {formattedDeviation}%.";
     }
 }
