@@ -53,23 +53,23 @@ public class PetCareApplicationServiceTests
 
         test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         test.Service.AddPet(new Pet
         {
-            Name = "Мурчик",
-            Species = "Кіт",
-            Breed = "Сіамський"
+            Name = "РњСѓСЂС‡РёРє",
+            Species = "РљС–С‚",
+            Breed = "РЎС–Р°РјСЃСЊРєРёР№"
         });
 
         var result = test.Service.GetAllPets();
 
         Assert.Equal(2, result.Count);
-        Assert.Equal("Бобік", result[0].Name);
-        Assert.Equal("Мурчик", result[1].Name);
+        Assert.Equal("Р‘РѕР±С–Рє", result[0].Name);
+        Assert.Equal("РњСѓСЂС‡РёРє", result[1].Name);
     }
 
     [Fact]
@@ -79,15 +79,15 @@ public class PetCareApplicationServiceTests
 
         var addedPet = test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         var result = test.Service.GetPetById(addedPet.Id);
 
         Assert.NotNull(result);
-        Assert.Equal("Бобік", result.Name);
+        Assert.Equal("Р‘РѕР±С–Рє", result.Name);
     }
 
     [Fact]
@@ -117,20 +117,20 @@ public class PetCareApplicationServiceTests
 
         var result = test.Service.AddPet(new Pet
         {
-            Name = "  Рекс  ",
-            Species = "  Собака  ",
-            Breed = "  Вівчарка  "
+            Name = "  Р РµРєСЃ  ",
+            Species = "  РЎРѕР±Р°РєР°  ",
+            Breed = "  Р’С–РІС‡Р°СЂРєР°  "
         });
 
         Assert.True(result.Id > 0);
-        Assert.Equal("Рекс", result.Name);
-        Assert.Equal("Собака", result.Species);
-        Assert.Equal("Вівчарка", result.Breed);
+        Assert.Equal("Р РµРєСЃ", result.Name);
+        Assert.Equal("РЎРѕР±Р°РєР°", result.Species);
+        Assert.Equal("Р’С–РІС‡Р°СЂРєР°", result.Breed);
 
         var savedPet = test.Service.GetPetById(result.Id);
 
         Assert.NotNull(savedPet);
-        Assert.Equal("Рекс", savedPet.Name);
+        Assert.Equal("Р РµРєСЃ", savedPet.Name);
     }
 
     [Fact]
@@ -140,26 +140,26 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Активність",
+            MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             Value = 25,
-            Unit = "хв",
+            Unit = "С…РІ",
             RecordedAt = new DateTime(2026, 10, 26)
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Активність",
+            MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             Value = 40,
-            Unit = "хв",
+            Unit = "С…РІ",
             RecordedAt = new DateTime(2026, 10, 27)
         });
 
@@ -186,40 +186,40 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Мурчик",
-            Species = "Кіт",
-            Breed = "Сіамський"
+            Name = "РњСѓСЂС‡РёРє",
+            Species = "РљС–С‚",
+            Breed = "РЎС–Р°РјСЃСЊРєРёР№"
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Активність",
+            MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             Value = 25,
-            Unit = "хв"
+            Unit = "С…РІ"
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Активність",
+            MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             Value = 40,
-            Unit = "хв"
+            Unit = "С…РІ"
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Вода",
+            MeasurementType = "Р’РѕРґР°",
             Value = 500,
-            Unit = "мл"
+            Unit = "РјР»"
         });
 
         var result = test.Service.GetMeasurementTypes(pet.Id);
 
         Assert.Equal(2, result.Count);
-        Assert.Contains("Активність", result);
-        Assert.Contains("Вода", result);
+        Assert.Contains("РђРєС‚РёРІРЅС–СЃС‚СЊ", result);
+        Assert.Contains("Р’РѕРґР°", result);
     }
 
     [Fact]
@@ -229,35 +229,35 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Активність",
+            MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             Value = 25,
-            Unit = "хв",
+            Unit = "С…РІ",
             RecordedAt = new DateTime(2026, 10, 26)
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Активність",
+            MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             Value = 40,
-            Unit = "хв",
+            Unit = "С…РІ",
             RecordedAt = new DateTime(2026, 10, 27)
         });
 
         var result = test.Service.AnalyzeMeasurements(
             pet.Id,
-            "Активність",
+            "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             30);
 
-        Assert.Contains("Увага", result);
+        Assert.Contains("РЈРІР°РіР°", result);
         Assert.Contains("60", result);
     }
 
@@ -268,15 +268,15 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             test.Service.AnalyzeMeasurements(
                 pet.Id,
-                "Активність",
+                "РђРєС‚РёРІРЅС–СЃС‚СЊ",
                 -1));
     }
 
@@ -287,30 +287,30 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         var updatedPet = test.Service.UpdatePet(new Pet
         {
             Id = pet.Id,
-            Name = "Рекс",
-            Species = "Собака",
-            Breed = "Вівчарка",
+            Name = "Р РµРєСЃ",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р’С–РІС‡Р°СЂРєР°",
             BirthDate = new DateOnly(2020, 5, 10),
             CurrentWeightKg = 25.5
         });
 
-        Assert.Equal("Рекс", updatedPet.Name);
-        Assert.Equal("Собака", updatedPet.Species);
-        Assert.Equal("Вівчарка", updatedPet.Breed);
+        Assert.Equal("Р РµРєСЃ", updatedPet.Name);
+        Assert.Equal("РЎРѕР±Р°РєР°", updatedPet.Species);
+        Assert.Equal("Р’С–РІС‡Р°СЂРєР°", updatedPet.Breed);
         Assert.Equal(25.5, updatedPet.CurrentWeightKg);
 
         var savedPet = test.Service.GetPetById(pet.Id);
 
         Assert.NotNull(savedPet);
-        Assert.Equal("Рекс", savedPet.Name);
+        Assert.Equal("Р РµРєСЃ", savedPet.Name);
     }
 
     [Fact]
@@ -321,9 +321,9 @@ public class PetCareApplicationServiceTests
         var pet = new Pet
         {
             Id = 999,
-            Name = "Рекс",
-            Species = "Собака",
-            Breed = "Вівчарка"
+            Name = "Р РµРєСЃ",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р’С–РІС‡Р°СЂРєР°"
         };
 
         Assert.Throws<ArgumentException>(() =>
@@ -337,18 +337,18 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         var measurement = test.Service.AddMeasurement(
             new PetMeasurement
             {
                 PetId = pet.Id,
-                MeasurementType = "Активність",
+                MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
                 Value = 30,
-                Unit = "хв"
+                Unit = "С…РІ"
             });
 
         test.Service.DeleteMeasurement(measurement.Id);
@@ -374,25 +374,25 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Мурчик",
-            Species = "Кіт",
-            Breed = "Сіамський"
+            Name = "РњСѓСЂС‡РёРє",
+            Species = "РљС–С‚",
+            Breed = "РЎС–Р°РјСЃСЊРєРёР№"
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Вага",
+            MeasurementType = "Р’Р°РіР°",
             Value = 5,
-            Unit = "кг"
+            Unit = "РєРі"
         });
 
         test.Service.AddMeasurement(new PetMeasurement
         {
             PetId = pet.Id,
-            MeasurementType = "Активність",
+            MeasurementType = "РђРєС‚РёРІРЅС–СЃС‚СЊ",
             Value = 40,
-            Unit = "хв"
+            Unit = "С…РІ"
         });
 
         test.Service.DeletePet(pet.Id);
@@ -408,18 +408,18 @@ public class PetCareApplicationServiceTests
 
         var pet = test.Service.AddPet(new Pet
         {
-            Name = "Бобік",
-            Species = "Собака",
-            Breed = "Лабрадор"
+            Name = "Р‘РѕР±С–Рє",
+            Species = "РЎРѕР±Р°РєР°",
+            Breed = "Р›Р°Р±СЂР°РґРѕСЂ"
         });
 
         Assert.Throws<ArgumentException>(() =>
             test.Service.AddMeasurement(new PetMeasurement
             {
                 PetId = pet.Id,
-                MeasurementType = "Вага",
+                MeasurementType = "Р’Р°РіР°",
                 Value = -5,
-                Unit = "кг"
+                Unit = "РєРі"
             }));
     }
 
